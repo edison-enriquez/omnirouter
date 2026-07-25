@@ -1,0 +1,9 @@
+.env
+node_modules/
+.vscode/
+*.mp3
+tts_test.*
+server_job.*
+vite_err.log
+frontend/src/
+frontend/index.html

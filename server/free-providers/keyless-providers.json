@@ -1,0 +1,65 @@
+[
+  {
+    "id": "opencode",
+    "name": "OpenCode Free",
+    "website": "https://opencode.ai",
+    "freeNote": "No API key required — public OpenCode endpoint with Kimi, GLM, Qwen, MiMo, MiniMax models.",
+    "toolCalling": ""
+  },
+  {
+    "id": ",\n  \"duckduckgo-web",
+    "name": "DuckDuckGo AI Chat",
+    "website": "https://duckduckgo.com/duckchat",
+    "freeNote": "Free — anonymous access to multiple AI models via DuckDuckGo.",
+    "toolCalling": "emulated"
+  },
+  {
+    "id": ",\n  \"felo-web",
+    "name": "Felo",
+    "website": "https://felo.ai",
+    "freeNote": "Free — anonymous access to Felo",
+    "toolCalling": ""
+  },
+  {
+    "id": ",\n  theoldllm",
+    "name": "The Old LLM (Free)",
+    "website": "https://theoldllm.vercel.app",
+    "freeNote": "Free — GPT-5.4, Claude 4.6 Opus/Sonnet/Haiku, + more. No API key — tokens auto-generated via browser.",
+    "toolCalling": ""
+  },
+  {
+    "id": ",\n  chipotle",
+    "name": "Chipotle Pepper AI (Free)",
+    "website": "https://amelia.chipotle.com",
+    "freeNote": "Free — Chipotle",
+    "toolCalling": ""
+  },
+  {
+    "id": ",\n  \"veoaifree-web",
+    "name": "Veo AI Free",
+    "website": "https://veoaifree.com",
+    "freeNote": "Free video generation — VEO 3.1, Seedance. 6 requests/hour.",
+    "toolCalling": ""
+  },
+  {
+    "id": ",\n  mimocode",
+    "name": "MiMoCode (Free)",
+    "website": "https://mimo.mi.com",
+    "freeNote": "Free — Xiaomi MiMo models via bootstrap JWT auth. No API key required. Supports streaming.",
+    "toolCalling": ""
+  },
+  {
+    "id": ",\n  auggie",
+    "name": "Augment (Auggie CLI)",
+    "website": "https://augmentcode.com",
+    "freeNote": "Local passthrough — runs the Augment CLI (`auggie`) on this machine. Auth is handled by `auggie login`, not OmniRoute.",
+    "toolCalling": ""
+  },
+  {
+    "id": ",\n  aihorde",
+    "name": "AI Horde",
+    "website": "https://aihorde.net",
+    "freeNote": "Crowdsourced inference from volunteer GPUs. Throughput is a shared queue, not a quota: there is no RPM/RPD cap, but waits grow when the network is busy.",
+    "toolCalling": ""
+  }
+]

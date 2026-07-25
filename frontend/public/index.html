@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniRouter — Agent + TTS</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0a0b; color: #fafafa; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+    #app { max-width: 680px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; height: 100vh; }
+
+    header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #27272a; margin-bottom: 12px; }
+    header h1 { font-size: 15px; font-weight: 600; }
+    header span { font-size: 11px; color: #a1a1aa; }
+
+    .tabs { display: inline-flex; border-radius: 8px; border: 1px solid #27272a; background: #18181b; padding: 2px; }
+    .tabs button { padding: 6px 12px; font-size: 12px; font-weight: 500; border-radius: 6px; border: none; cursor: pointer; background: transparent; color: #a1a1aa; }
+    .tabs button.active { background: rgba(168,85,247,0.2); color: #c4b5fd; }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .presets button { font-size: 10px; padding: 3px 10px; border-radius: 12px; border: 1px solid #27272a; background: transparent; color: #a1a1aa; cursor: pointer; }
+    .presets button:hover { color: #fafafa; border-color: #3f3f46; }
+
+    .tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tools span { font-size: 10px; color: #a1a1aa; }
+    .tools button { font-size: 10px; padding: 2px 10px; border-radius: 12px; border: 1px solid #27272a; background: transparent; color: #a1a1aa; cursor: pointer; }
+    .tools button.on { border-color: rgba(168,85,247,0.4); background: rgba(168,85,247,0.15); color: #c4b5fd; }
+
+    .input-row { display: flex; gap: 8px; }
+    .input-row input, .input-row textarea { flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid #27272a; background: #18181b; color: #fafafa; font-size: 13px; outline: none; font-family: inherit; }
+    .input-row input:focus, .input-row textarea:focus { border-color: rgba(168,85,247,0.5); }
+    .input-row textarea { resize: vertical; min-height: 80px; }
+    .btn { padding: 10px 16px; border-radius: 8px; border: none; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .btn-run { background: rgba(168,85,247,0.2); color: #a78bfa; }
+    .btn-run:disabled { opacity: 0.3; cursor: not-allowed; }
+    .btn-cancel { background: rgba(239,68,68,0.2); color: #f87171; }
+
+    select { font-size: 11px; padding: 5px 8px; border-radius: 4px; border: 1px solid #27272a; background: #18181b; color: #fafafa; outline: none; }
+    #model { min-width: 200px; }
+
+    .steps { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+    .step { border: 1px solid #27272a; border-radius: 6px; padding: 10px 12px; background: rgba(24,24,27,0.4); }
+    .step-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .step-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; background: rgba(168,85,247,0.1); color: #a78bfa; }
+    .step-label { font-size: 10px; }
+    .step-thought { font-size: 11px; color: #a1a1aa; font-style: italic; border-left: 2px solid rgba(161,161,170,0.3); padding-left: 8px; margin: 4px 0; }
+    .step-content { font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+
+    .thinking { display: flex; align-items: center; gap: 12px; border: 1px solid #27272a; border-radius: 6px; padding: 10px 12px; }
+    .thinking span { color: #a1a1aa; font-style: italic; font-size: 12px; }
+    .spinner { width: 24px; height: 24px; border: 3px solid #27272a; border-top-color: #a78bfa; border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .usage { display: flex; gap: 14px; font-size: 10px; font-family: monospace; color: #a1a1aa; padding: 8px 0; border-top: 1px solid #27272a; flex-wrap: wrap; }
+    .usage .provider { color: #a78bfa; }
+
+    .error { border: 1px solid rgba(239,68,68,0.3); background: rgba(239,68,68,0.1); padding: 8px 12px; border-radius: 6px; font-size: 12px; color: #f87171; }
+
+    .tool-args { font-family: monospace; font-size: 11px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tool-name { color: #facc15; font-weight: 600; }
+    .tool-k { color: #60a5fa; }
+    .tool-v { color: #4ade80; }
+    .tool-toggle { font-size: 10px; color: #a1a1aa; background: none; border: none; cursor: pointer; margin-top: 4px; }
+    .tool-result { margin-top: 4px; background: #18181b; border: 1px solid #27272a; border-radius: 4px; padding: 8px; font-size: 10px; font-family: monospace; overflow-x: auto; white-space: pre; }
+
+    .tts-panel { display: none; flex-direction: column; gap: 12px; flex: 1; }
+    .tts-panel.active { display: flex; }
+    .agent-panel { display: none; flex-direction: column; gap: 12px; flex: 1; }
+    .agent-panel.active { display: flex; }
+
+    .tts-audio { margin-top: 12px; padding: 12px; border: 1px solid #27272a; border-radius: 6px; background: rgba(24,24,27,0.4); }
+    .tts-audio audio { width: 100%; }
+    .tts-status { font-size: 11px; color: #a1a1aa; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🔄 OmniRouter</h1>
+    <div class="tabs">
+      <button class="active" onclick="switchTab('agent')">🤖 Agent</button>
+      <button onclick="switchTab('tts')">🔊 TTS</button>
+    </div>
+  </header>
+
+  <!-- Agent Panel -->
+  <div class="agent-panel active" id="agentPanel">
+    <div class="row" style="margin-bottom:8px">
+      <select id="provider"></select>
+      <select id="model"></select>
+    </div>
+    <div class="presets" id="presets"></div>
+    <form class="input-row" style="margin:8px 0" onsubmit="return handleRun(event)">
+      <input id="prompt" placeholder="Ask something..." />
+      <button class="btn btn-run" type="submit" id="runBtn">Run</button>
+      <button class="btn btn-cancel" type="button" id="cancelBtn" onclick="handleCancel()" style="display:none">Cancel</button>
+    </form>
+    <div class="tools" id="toolsRow"></div>
+    <div class="steps" id="steps"></div>
+    <div id="usage"></div>
+    <div id="error"></div>
+  </div>
+
+  <!-- TTS Panel -->
+  <div class="tts-panel" id="ttsPanel">
+    <div class="row">
+      <select id="ttsProvider"></select>
+      <select id="ttsModel"></select>
+    </div>
+    <div class="input-row">
+      <textarea id="ttsText" placeholder="Enter text to speak..."></textarea>
+    </div>
+    <div class="row">
+      <button class="btn btn-run" id="ttsBtn" onclick="handleTTS()">🔊 Generate Speech</button>
+    </div>
+    <div id="ttsError"></div>
+    <div id="ttsResult"></div>
+  </div>
+</div>
+
+<script>
+// ── Tab switching ──────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b => { if(b.textContent.includes(tab==='agent'?'Agent':'TTS')) b.classList.add('active'); });
+  document.getElementById('agentPanel').className = tab === 'agent' ? 'agent-panel active' : 'agent-panel';
+  document.getElementById('ttsPanel').className = tab === 'tts' ? 'tts-panel active' : 'tts-panel';
+}
+
+// ── Agent ──────────────────────────────────────────────────
+const TOOLS_LIST = ['getWeather','calculator','search','codeRunner','getTime'];
+const TOOLS_LABEL = { getWeather:'🌤 Weather', calculator:'🔢 Calculator', search:'🔍 Search', codeRunner:'💻 Code', getTime:'⏰ Time' };
+const PRESETS = [
+  { label:'Weather', prompt:'Compare the weather in San Francisco and Tokyo.', tools:['getWeather'] },
+  { label:'Math', prompt:'Calculate 15 * 27 + 42.', tools:['calculator'] },
+  { label:'Multi-step', prompt:'What day is it today? Then calculate 2^10.', tools:['getTime','calculator'] },
+  { label:'Code', prompt:'Write JS code to compute the first 10 Fibonacci numbers.', tools:['codeRunner'] },
+  { label:'Research', prompt:'What is the capital of France and the population of Spain?', tools:['search'] },
+];
+
+let selectedTools = ['getWeather','calculator'];
+let abortCtrl = null;
+let providersData = {};
+
+fetch('/api/providers').then(r=>r.json()).then(d=>{
+  const sel = document.getElementById('provider');
+  (d.providers||[]).forEach(p=>{
+    providersData[p.name] = p;
+    const o = document.createElement('option');
+    o.value = p.name;
+    o.textContent = (p.title||p.name) + (p.auth==='none'?' 🆓':p.configured?' 🔑':' 🔒');
+    sel.appendChild(o);
+  });
+  updateModels();
+  sel.onchange = updateModels;
+});
+
+function updateModels(){
+  const name = document.getElementById('provider').value;
+  const p = providersData[name];
+  const modelSel = document.getElementById('model');
+  modelSel.innerHTML = '';
+  (p && p.models || []).forEach(m=>{
+    const o = document.createElement('option');
+    o.value = m; o.textContent = m;
+    modelSel.appendChild(o);
+  });
+}
+
+const presetsEl = document.getElementById('presets');
+PRESETS.forEach(p=>{
+  const b = document.createElement('button');
+  b.textContent = p.label;
+  b.onclick = () => { document.getElementById('prompt').value = p.prompt; selectedTools = [...p.tools]; renderTools(); };
+  presetsEl.appendChild(b);
+});
+
+function renderTools(){
+  const el = document.getElementById('toolsRow');
+  el.innerHTML = '<span>Tools:</span>';
+  TOOLS_LIST.forEach(t=>{
+    const b = document.createElement('button');
+    b.textContent = TOOLS_LABEL[t];
+    b.className = selectedTools.includes(t) ? 'on' : '';
+    b.onclick = () => { selectedTools = selectedTools.includes(t) ? selectedTools.filter(x=>x!==t) : [...selectedTools, t]; renderTools(); };
+    el.appendChild(b);
+  });
+}
+renderTools();
+
+async function handleRun(e){
+  e.preventDefault();
+  const prompt = document.getElementById('prompt').value.trim();
+  if(!prompt) return false;
+  document.getElementById('runBtn').style.display='none';
+  document.getElementById('cancelBtn').style.display='';
+  document.getElementById('steps').innerHTML='<div class="thinking"><div class="spinner"></div><span>Thinking...</span></div>';
+  document.getElementById('usage').innerHTML='';
+  document.getElementById('error').innerHTML='';
+  abortCtrl = new AbortController();
+  try {
+    const res = await fetch('/api/agent/run', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        provider: document.getElementById('provider').value,
+        model: document.getElementById('model').value,
+        messages: [{role:'user', content:prompt}],
+        tools: selectedTools, maxSteps: 10,
+        systemPrompt: 'You are a helpful assistant with access to tools.',
+      }),
+      signal: abortCtrl.signal,
+    });
+    renderResult(await res.json());
+  } catch(err) {
+    if(err.name==='AbortError') return;
+    document.getElementById('error').innerHTML = '<div class="error">Error: '+esc(err.message)+'</div>';
+    document.getElementById('steps').innerHTML='';
+  } finally {
+    document.getElementById('runBtn').style.display='';
+    document.getElementById('cancelBtn').style.display='none';
+    abortCtrl = null;
+  }
+  return false;
+}
+
+function handleCancel(){ if(abortCtrl) abortCtrl.abort(); document.getElementById('runBtn').style.display=''; document.getElementById('cancelBtn').style.display='none'; document.getElementById('steps').innerHTML=''; }
+
+function renderResult(data){
+  const stepsEl = document.getElementById('steps');
+  stepsEl.innerHTML='';
+  if(!data.steps || data.steps.length===0){
+    stepsEl.innerHTML='<div class="step"><div class="step-content">'+esc(data.final||'No response')+'</div></div>';
+  } else {
+    data.steps.forEach((s,i)=>{
+      const div = document.createElement('div'); div.className='step';
+      const icon = s.type==='tool_call'?'🔧':s.type==='final'?'✅':s.type==='error'?'❌':'⚪';
+      const label = s.type==='tool_call'?'Tool Call':s.type==='final'?'Response':s.type==='error'?'Error':'Step';
+      const labelColor = s.type==='tool_call'?'#facc15':s.type==='final'?'#4ade80':s.type==='error'?'#f87171':'#a1a1aa';
+      let html = '<div class="step-header"><span>'+icon+'</span><span class="step-badge">Step '+(i+1)+'</span><span class="step-label" style="color:'+labelColor+'">'+label+'</span></div>';
+      if(s.thought) html += '<div class="step-thought">💭 '+esc(s.thought)+'</div>';
+      if(s.type==='tool_call'){
+        html += '<div class="tool-args"><span class="tool-name">'+esc(s.tool)+'(</span>';
+        Object.entries(s.args||{}).forEach(([k,v])=>{ html += '<span class="tool-k">'+esc(k)+'</span>=<span class="tool-v">"'+esc(String(v))+'"</span> '; });
+        html += '<span class="tool-name">)</span></div>';
+        html += '<button class="tool-toggle" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'">▶ show result</button>';
+        html += '<div class="tool-result" style="display:none">'+esc(JSON.stringify(s.result,null,2))+'</div>';
+      } else if(s.type==='final'){
+        html += '<div class="step-content">'+esc(s.content)+'</div>';
+      } else if(s.type==='error'){
+        html += '<div class="step-content" style="color:#f87171">'+esc(s.error)+'</div>';
+      }
+      div.innerHTML = html; stepsEl.appendChild(div);
+    });
+  }
+  if(data.usage){
+    const u = data.usage;
+    const ms = u.durationMs < 1000 ? u.durationMs+'ms' : (u.durationMs/1000).toFixed(1)+'s';
+    document.getElementById('usage').innerHTML = '<div class="usage"><span class="provider">⚡ '+esc(u.provider)+'/'+esc(u.model)+'</span><span>🔢 '+u.steps+' step'+(u.steps!==1?'s':'')+'</span><span>📡 '+u.apiCalls+' API call'+(u.apiCalls!==1?'s':'')+'</span><span>📝 '+u.tokens.total+' tokens</span><span>⏱ '+ms+'</span></div>';
+  }
+}
+
+// ── TTS ────────────────────────────────────────────────────
+let ttsProvidersData = {};
+
+fetch('/api/tts/providers').then(r=>r.json()).then(d=>{
+  const sel = document.getElementById('ttsProvider');
+  (d.providers||[]).forEach(p=>{
+    ttsProvidersData[p.name] = p;
+    const o = document.createElement('option');
+    o.value = p.name;
+    o.textContent = p.title + (p.configured?' 🔑':' 🔒');
+    sel.appendChild(o);
+  });
+  updateTTSModels();
+  sel.onchange = updateTTSModels;
+});
+
+function updateTTSModels(){
+  const name = document.getElementById('ttsProvider').value;
+  const p = ttsProvidersData[name];
+  const modelSel = document.getElementById('ttsModel');
+  modelSel.innerHTML = '';
+  (p && p.models || []).forEach(m=>{
+    const o = document.createElement('option');
+    o.value = m; o.textContent = m;
+    modelSel.appendChild(o);
+  });
+}
+
+async function handleTTS(){
+  const text = document.getElementById('ttsText').value.trim();
+  if(!text) return;
+  const btn = document.getElementById('ttsBtn');
+  btn.disabled = true; btn.textContent = '🔊 Generating...';
+  document.getElementById('ttsError').innerHTML='';
+  document.getElementById('ttsResult').innerHTML='';
+
+  try {
+    const res = await fetch('/api/tts', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        provider: document.getElementById('ttsProvider').value,
+        model: document.getElementById('ttsModel').value,
+        text: text,
+      }),
+    });
+    if(!res.ok){
+      const err = await res.json().catch(()=>({error:'TTS error'}));
+      throw new Error(err.error || 'TTS failed');
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    document.getElementById('ttsResult').innerHTML = '<div class="tts-audio"><audio controls autoplay src="'+url+'"></audio><div class="tts-status">✅ Audio generated ('+Math.round(blob.size/1024)+' KB)</div></div>';
+  } catch(err) {
+    document.getElementById('ttsError').innerHTML = '<div class="error">Error: '+esc(err.message)+'</div>';
+  } finally {
+    btn.disabled = false; btn.textContent = '🔊 Generate Speech';
+  }
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>
