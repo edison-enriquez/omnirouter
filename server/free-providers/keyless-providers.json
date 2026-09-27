@@ -1,10 +1,10 @@
 [
   {
     "id": "opencode",
-    "name": "OpenCode Free",
-    "website": "https://opencode.ai",
-    "freeNote": "No API key required — public OpenCode endpoint with Kimi, GLM, Qwen, MiMo, MiniMax models.",
-    "toolCalling": ""
+    "name": "OpenCode Zen",
+    "website": "https://opencode.ai/docs/zen",
+    "freeNote": "Free *-free models via the local OpenCode server (npm run dev:opencode, OPENCODE_SERVER_PASSWORD); paid models need OPENCODE_API_KEY.",
+    "toolCalling": "emulated"
   },
   {
     "id": ",\n  \"duckduckgo-web",

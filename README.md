@@ -7,8 +7,10 @@ Lightweight AI agent framework with free providers, a DIY JSON agent loop, and C
 ```bash
 npm install
 cp .env.example .env   # fill in your API keys
-node server/index.mjs  # http://localhost:3001
+npm run dev            # OpenCode server :4096 + API/UI :3001 + Vite :5173
 ```
+
+`npm run dev` also starts `opencode serve`, which OpenCode Zen's free models need. Without it, run only `node server/index.mjs`.
 
 ## Features
 
@@ -23,7 +25,7 @@ node server/index.mjs  # http://localhost:3001
 | Provider | Auth | Free Tier | Models |
 |----------|------|-----------|--------|
 | `mock` | none | unlimited | `mock-gpt` |
-| `opencode` | none | unlimited | `deepseek-v4-flash-free`, `mimo-v2.5-free`, `claude-sonnet-4`, `gpt-5.5`, `grok-4.5`, etc. |
+| `opencode` | free: local OpenCode server (`OPENCODE_SERVER_PASSWORD`) · paid: `OPENCODE_API_KEY` | `*-free` models | free: `mimo-v2.6-flash-free`, `nemotron-3.5-lightning-free`, … · paid: `gpt-5.5`, `claude-sonnet-5`, `gemini-3.8-flash`, `kimi-k3`, … |
 | `ollama` | none | local | any local model |
 | `groq` | API key | 30 req/min | `llama-3.3-70b-versatile`, `openai/gpt-oss-120b`, `qwen/qwen3.6-27b` |
 | `openrouter` | API key | free models | `nvidia/nemotron-3-ultra-550b-a55b:free`, `google/gemma-4-31b-it:free` |
@@ -54,6 +56,12 @@ Cloudflare Workers AI TTS voices:
 ## Environment Variables
 
 ```bash
+# OpenCode Zen — free models go through a local `opencode serve`
+# (started by `npm run dev`; needs the opencode CLI). Any random string:
+OPENCODE_SERVER_PASSWORD=
+# Paid Zen models (direct API, needs funds)
+OPENCODE_API_KEY=
+
 # Groq
 GROQ_API_KEY=
 

@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev": "concurrently \"npm run dev:opencode\" \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:opencode": "node scripts/opencode-serve.mjs",
     "dev:server": "node server/index.mjs",
-    "dev:client": "vite",
-    "build": "vite build",
+    "dev:client": "vite --config frontend/vite.config.js",
+    "build": "vite build --config frontend/vite.config.js",
     "test": "node tests/harness.mjs"
   },
   "dependencies": {
